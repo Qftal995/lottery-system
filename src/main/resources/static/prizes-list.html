@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>奖品列表</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f5f7fa;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .prize-list-container {
+      padding: 24px 30px;
+      background-color: #fff;
+      margin: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    
+    .prize-list-container h2 {
+      font-weight: 600;
+      font-size: 24px;
+      color: #1a1a1a;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .table-wrapper {
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    
+    .table-box {
+      max-height: calc(100vh - 280px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    
+    .table-box::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .table-box::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .table-box::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+    
+    .table-box::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+    
+    .table {
+      margin-bottom: 0;
+      width: 100%;
+    }
+    
+    .table thead th {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      text-align: center;
+      padding: 16px 12px;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .table tbody tr {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .table tbody tr:hover {
+      background-color: #fff5f8;
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(245, 87, 108, 0.1);
+    }
+    
+    .table tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    .table tbody td {
+      text-align: center;
+      vertical-align: middle;
+      padding: 20px 12px;
+      color: #333;
+      font-size: 14px;
+    }
+    
+    .table tbody td:first-child {
+      font-weight: 600;
+      color: #f5576c;
+    }
+    
+    .table tbody td:nth-child(3) {
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+    
+    .table tbody td:nth-child(5) {
+      font-weight: 600;
+      color: #f5576c;
+      font-size: 16px;
+    }
+    
+    .delete-btn {
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(135deg, #f5576c 0%, #ff6b6b 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 6px rgba(245, 87, 108, 0.3);
+    }
+    
+    .delete-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+      background: linear-gradient(135deg, #ff6b6b 0%, #f5576c 100%);
+    }
+    
+    .delete-btn:active {
+      transform: translateY(0);
+    }
+    
+    .prize-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #f0f0f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .prize-image:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(245, 87, 108, 0.2);
+      border-color: #f5576c;
+    }
+    
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #f0f0f0;
+    }
+    
+    .pagination button {
+      margin: 0 6px;
+      border-radius: 8px;
+      border: 2px solid #f5576c;
+      background-color: #fff;
+      color: #f5576c;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .pagination button:hover {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(245, 87, 108, 0.3);
+    }
+    
+    .pagination span {
+      margin: 0 12px;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .pagination input {
+      width: 60px;
+      text-align: center;
+      padding: 6px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+    
+    .pagination input:focus {
+      outline: none;
+      border-color: #f5576c;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    
+    .empty-state::before {
+      content: "🎁";
+      font-size: 48px;
+      display: block;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="prize-list-container">
+    <h2>🎁 奖品列表</h2>
+    <div class="table-wrapper">
+      <div class="table-box">
+        <table class="table">
+          <thead>
+          <tr>
+              <th>奖品ID</th>
+              <th>奖品图</th>
+              <th>奖品名</th>
+              <th>奖品描述</th>
+              <th>奖品价值</th>
+              <th>操作</th>
+          </tr>
+          </thead>
+          <tbody id="prizeList">
+              <!-- 奖品列表将动态插入这里 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pagination">
+        <button class="btn-outline-primary" onclick="fetchPrizes(1)">首页</button>
+        <button class="btn-outline-primary" onclick="previousPage()">上一页</button>
+        <span>第 <input type="number" id="pageInput" min="1" value="1" /> 页</span>
+        <button class="btn-outline-primary" onclick="nextPage()">下一页</button>
+        <button class="btn-outline-primary" onclick="fetchPrizes(totalPages)">尾页</button>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    var userToken = localStorage.getItem("user_token");
+
+    var currentPage = 1;
+    var pageSize = 10;
+    var totalPages;
+
+    // 发送AJAX请求的函数
+    function fetchPrizes(page) {
+      console.log(page);
+      // 如果页码小于1，则重置为1
+      if (page < 1) {
+        page = 1;
+      }
+
+      // 更新当前页码
+      currentPage = page;
+
+      // 构建要发送的数据对象
+      var dataToSend = {
+        currentPage: currentPage,
+        pageSize: pageSize
+      };
+
+      // 发送AJAX请求
+      $.ajax({
+          url: '/prize/find-list',
+          type: 'GET',
+          data: dataToSend, // 将分页参数作为请求数据发送
+          headers: {
+              // jwt
+              "user_token": userToken
+          },
+          dataType: 'json', // 期望从服务器接收的数据类型是JSON
+          success: function(result) {
+            if (result.code != 200) {
+                alert("查询奖品列表失败！" + result.msg);
+            } else {
+                var prizes = result.data.records;
+                // 清空现有的表格内容
+                var prizeList = $('#prizeList');
+                prizeList.empty();
+                
+                if (!prizes || prizes.length === 0) {
+                  prizeList.append('<tr><td colspan="6" class="empty-state">暂无奖品数据</td></tr>');
+                } else {
+                  prizes.forEach(function(prize) {
+                      var imageUrl = prize.imageUrl ? prize.imageUrl : '/pic/defaultPrizeImg.png';
+                      prizeList.append('<tr> ' +
+                              '<td>' + prize.prizeId + '</td>' +
+                              '<td><img src="' + imageUrl + '" alt="' + prize.prizeName + '" class="prize-image"></td>' +
+                              '<td>' + prize.prizeName + '</td>' +
+                              '<td>' + (prize.description || '暂无描述') + '</td>' +
+                              '<td>¥' + prize.price + '</td>' +
+                              '<td><button class="delete-btn" onclick="deletePrize(' + prize.prizeId + ')">删除</button></td>' +
+                              '</tr>');
+                  });
+                }
+                // 更新分页控件的总页数
+                totalPages = Math.ceil(result.data.total / pageSize);
+                // 更新输入框的值
+                $('#pageInput').val(currentPage);
+              } // else end
+          },
+          error:function(err){
+              console.log(err);
+              if(err!=null && err.status==401){
+                  alert("用户未登录, 即将跳转到登录页!");
+                  // 跳转登录页
+                  window.location.href = "/blogin.html";
+                  window.parent.location.href = "/blogin.html";//让父页面一起跳转
+              }
+          }
+      });
+    }
+
+    function previousPage() {
+      if (currentPage > 1) {
+        fetchPrizes(currentPage - 1);
+      } else {
+        alert("已经是第一页");
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < totalPages) {
+        fetchPrizes(currentPage + 1);
+      } else {
+        alert("已经是最后一页");
+      }
+    }
+
+    $(document).ready(function() {
+      fetchPrizes(1);
+    });
+
+    // 绑定输入框回车事件
+    $('#pageInput').on('keypress', function(e) {
+      if (e.key === 'Enter') {
+        var page = parseInt(this.value, 10);
+        if (!isNaN(page) && page >= 1 && page <= totalPages) {
+          fetchPrizes(page);
+        }
+      }
+    });
+
+    // 删除奖品
+    function deletePrize(prizeId) {
+      if (!confirm('确定要删除这个奖品吗？删除后无法恢复！')) {
+        return;
+      }
+      
+      $.ajax({
+        url: '/prize/delete',
+        type: 'GET',
+        data: { prizeId: prizeId },
+        headers: {
+          "user_token": userToken
+        },
+        dataType: 'json',
+        success: function(result) {
+          if (result.code != 200) {
+            alert("删除失败！" + result.msg);
+          } else {
+            alert("删除成功！");
+            // 重新加载当前页数据
+            fetchPrizes(currentPage);
+          }
+        },
+        error: function(err) {
+          console.log(err);
+          if (err != null && err.status == 401) {
+            alert("用户未登录, 即将跳转到登录页!");
+            window.location.href = "/blogin.html";
+            window.parent.location.href = "/blogin.html";
+          } else {
+            alert("删除失败！请稍后重试。");
+          }
+        }
+      });
+    }
+
+</script>
+</body>
+</html>

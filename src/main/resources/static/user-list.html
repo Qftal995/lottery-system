@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>人员列表</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .user-list-container {
+            padding: 24px 30px;
+            background-color: #fff;
+            margin: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        
+        .user-list-container h2 {
+            font-weight: 600;
+            font-size: 24px;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .table-wrapper {
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        
+        .table {
+            margin-bottom: 0;
+            width: 100%;
+        }
+        
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            text-align: center;
+            padding: 16px 12px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9ff;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+        
+        .table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .table tbody td {
+            text-align: center;
+            vertical-align: middle;
+            padding: 18px 12px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .table tbody td:first-child {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .table tbody td:nth-child(2) {
+            color: #1a1a1a;
+            font-weight: 500;
+        }
+        
+        .identity-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .identity-ADMIN {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(245, 87, 108, 0.3);
+        }
+        
+        .identity-USER {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(79, 172, 254, 0.3);
+        }
+        
+        .table-box {
+            max-height: calc(100vh - 250px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .table-box::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .table-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .table-box::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        .table-box::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state::before {
+            content: "👥";
+            font-size: 48px;
+            display: block;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="user-list-container">
+    <h2>👥 人员列表</h2>
+    <div class="table-wrapper">
+        <div class="table-box">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>人员ID</th>
+                    <th>姓名</th>
+                    <th>身份</th>
+                </tr>
+                </thead>
+                <tbody id="userList">
+                    <!-- 人员列表将动态插入这里 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    var userToken = localStorage.getItem("user_token");
+
+    // 封装AJAX请求的函数
+    function fetchUserData() {
+
+        // 发送AJAX请求
+        $.ajax({
+            url: '/base-user/find-list',
+            type: 'GET',
+            headers: {
+                // jwt
+                "user_token": userToken
+            },
+            // 后端业务接口调用成功
+            success: function(result) {
+                if (result.code != 200) {
+                    alert("查询用户列表失败！" + result.msg);
+                } else {
+                    var users = result.data;
+                    // 清空现有的表格内容
+                    var userList = $('#userList');
+                    userList.empty();
+                    
+                    if (!users || users.length === 0) {
+                        userList.append('<tr><td colspan="3" class="empty-state">暂无人员数据</td></tr>');
+                    } else {
+                        users.forEach(function(user) {
+                            var identityClass = 'identity-' + user.identity;
+                            var identityText = user.identity === 'ADMIN' ? '管理员' : '普通用户';
+                            userList.append('<tr> ' +
+                                '<td>' + user.userId + '</td>' +
+                                '<td>' + user.userName + '</td>' +
+                                '<td><span class="identity-badge ' + identityClass + '">' + identityText + '</span></td>' +
+                                '</tr>');
+                        });
+                    }
+                } // else end
+            },
+            error: function(err){
+                // jwt令牌解析失败
+                console.log(err);
+                if(err!=null && err.status==401){
+                    alert("用户未登录, 即将跳转到登录页!");
+                    // 父页面跳转登录页
+                    window.parent.location.href = "/blogin.html";
+                }
+            }
+        });
+    }
+
+    // 初始化加载用户数据
+    $(document).ready(function() {
+        fetchUserData();
+    });
+
+</script>
+</body>
+</html>
